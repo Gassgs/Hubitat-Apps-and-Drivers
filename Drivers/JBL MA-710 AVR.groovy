@@ -3,12 +3,14 @@
  *  Protocol: JBL MA Series IP Control v1.7 (TCP Port 50000)
  *  12-7-2026  - Code written with Gemini
  *  12-8 2026  - Cleanup, added volume adjustment value option and info logging : Gasssgs
+ *  12-12 2016 - Added capability "Actuator"
  */
 
 import groovy.transform.Field
 
 metadata {
     definition (name: "JBL MA710 AV Receiver", namespace: "Gassgs", author: "Gemini") {
+        capability "Actuator"
         capability "Initialize"
         capability "Refresh"
         capability "Switch"
