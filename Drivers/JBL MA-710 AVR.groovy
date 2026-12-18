@@ -3,7 +3,8 @@
  *  Protocol: JBL MA Series IP Control v1.7 (TCP Port 50000)
  *  12-7-2026  - Code written with Gemini
  *  12-8 2026  - Cleanup, added volume adjustment value option and info logging : Gasssgs
- *  12-12 2026 - Added capability "Actuator"
+ *  12-12 2026 - Added capability "Actuator" : Gassgs
+ *  12-17 2026 - Changed "connection status" to "network status" [online/offline] : Gassgs
  */
 
 import groovy.transform.Field
@@ -19,7 +20,7 @@ metadata {
 
         attribute "surroundMode", "string"
         attribute "partyMode", "string"
-        attribute "connectionStatus", "string"
+        attribute "networkStatus", "string"
 
         command "setInputSourceByName", [[
             name: "Input Source*",
@@ -120,11 +121,11 @@ def initialize() {
     try {
         logDebug "Connecting to ${ipAddress}:${port}..."
         interfaces.rawSocket.connect(ipAddress, (int) port, byteInterface: true)
-        sendEvent(name: "connectionStatus", value: "connecting")
+        sendEvent(name: "networkStatus", value: "connecting")
         runIn(2, postConnectInit)
     } catch (Exception e) {
         log.error "Failed to connect to JBL MA710: ${e.message}"
-        sendEvent(name: "connectionStatus", value: "disconnected")
+        sendEvent(name: "networkStatus", value: "offline")
         runIn(15, initialize)
     }
 }
@@ -252,7 +253,7 @@ private void sendCommand(int cmdId, List<Integer> dataBytes) {
         interfaces.rawSocket.sendMessage(hexString)
     } catch (Exception e) {
         log.error "Socket send error: ${e.message}"
-        sendEvent(name: "connectionStatus", value: "disconnected")
+        sendEvent(name: "networkStatus", value: "offline")
         runIn(10, initialize)
     }
 }
@@ -260,7 +261,7 @@ private void sendCommand(int cmdId, List<Integer> dataBytes) {
 // --- Incoming Data Parser ---
 def parse(String description) {
     logDebug "RX raw: ${description}"
-    sendEvent(name: "connectionStatus", value: "connected")
+    sendEvent(name: "netowrkStatus", value: "online")
 
     byte[] bytes = hubitat.helper.HexUtils.hexStringToByteArray(description)
     int idx = 0
@@ -344,7 +345,7 @@ private void handleResponse(int cmdId, int rspCode, List<Integer> data) {
 def socketStatus(String status) {
     logDebug "Socket status: ${status}"
     if (status.contains("error") || status.contains("closed")) {
-        sendEvent(name: "connectionStatus", value: "disconnected")
+        sendEvent(name: "networkStatus", value: "offline")
         runIn(15, initialize)
     }
 }
