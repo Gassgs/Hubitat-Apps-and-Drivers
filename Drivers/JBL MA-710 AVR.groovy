@@ -5,6 +5,7 @@
  *  12-8 2026  - Cleanup, added volume adjustment value option and info logging : Gasssgs
  *  12-12 2026 - Added capability "Actuator" : Gassgs
  *  12-17 2026 - Changed "connection status" to "network status" [online/offline] : Gassgs
+ *  12-18 2026 - Added capability "NetworkDevice" : Gassgs
  */
 
 import groovy.transform.Field
@@ -17,6 +18,7 @@ metadata {
         capability "Switch"
         capability "AudioVolume"
         capability "MediaInputSource"
+        capability "NetworkDevice"
 
         attribute "surroundMode", "string"
         attribute "partyMode", "string"
@@ -261,7 +263,7 @@ private void sendCommand(int cmdId, List<Integer> dataBytes) {
 // --- Incoming Data Parser ---
 def parse(String description) {
     logDebug "RX raw: ${description}"
-    sendEvent(name: "netowrkStatus", value: "online")
+    sendEvent(name: "networkStatus", value: "online")
 
     byte[] bytes = hubitat.helper.HexUtils.hexStringToByteArray(description)
     int idx = 0
